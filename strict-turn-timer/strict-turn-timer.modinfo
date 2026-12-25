@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="strict-turn-timer" version="1" xmlns="ModInfo">
+	<Properties>
+		<Name>Strict Turn Timer</Name>
+		<Description>Turn timer that resets every turn and ends your turn automatically at 0:00, even if units or choices are still waiting. Anyone can pause, stop or change the turn length; changes sync to all players through chat.</Description>
+		<Authors>Civ-VII-Timer</Authors>
+		<AffectsSavedGames>0</AffectsSavedGames>
+	</Properties>
+	<Dependencies>
+		<Mod id="base-standard" title="LOC_MODULE_BASE_STANDARD_NAME"/>
+	</Dependencies>
+	<ActionCriteria>
+		<Criteria id="always">
+			<AlwaysMet/>
+		</Criteria>
+	</ActionCriteria>
+	<ActionGroups>
+		<ActionGroup id="strict-turn-timer-ui" scope="game" criteria="always">
+			<Actions>
+				<UIScripts>
+					<Item>ui/turn-timer.js</Item>
+				</UIScripts>
+			</Actions>
+		</ActionGroup>
+	</ActionGroups>
+</Mod>

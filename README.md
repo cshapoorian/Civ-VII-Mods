@@ -1,0 +1,46 @@
+# Shared Turn Timer (Civ VII mod)
+
+A turn timer that resets every turn. Anyone can pause it, change it or stop it, and the change reaches every player through multiplayer chat.
+
+## Install (every player)
+
+Copy the `shared-turn-timer` folder to:
+
+```
+%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VII\Mods\
+```
+
+Then enable **Shared Turn Timer** under Additional Content → Mods.
+
+## Use
+
+The timer panel starts at the top-centre of the screen. Drag it from any spot that isn't a control, and resize it from the right edge, bottom edge or bottom-right corner. It keeps its position and size.
+
+- In the last 10 seconds, the timer shows milliseconds (`0:09.512`).
+- When time runs out, it keeps counting into negatives with milliseconds (`-0:12.345`), so you can see how far over the turn ran.
+- When every player has ended the turn, it turns green, says **Turn over** and freezes on the final time until the next turn begins (at least 3 seconds). The new countdown still starts on time.
+- To change the turn length, type it into the box as `90` or `1:30` and press Enter. The new length starts next turn.
+
+The panel's controls send chat messages, and you can also type the same commands into chat yourself:
+
+| Command | Effect |
+|---|---|
+| `!timer pause` / `!timer resume` | Pause or resume the current turn |
+| `!timer set 1:30` | Set the turn length as `m:ss` or seconds (minimum 10s). Takes effect next turn |
+| `!timer stop` / `!timer start` | Turn the timer off or on. It stays off until someone starts it again |
+
+At 15 seconds left, the time turns red and a tick plays every second. In the last 5 seconds, the panel also flashes red once per second. At 0:00, a louder alarm plays. The timer never ends your turn for you.
+
+The host's timer is the reference. When anyone loads into a multiplayer game, their mod sends `!timer hello` and the host's mod replies with `!timer sync ...` (turn length, on/off, time left, paused). Everyone then matches the host, even after a late join or a reload. Expect a few of these lines in chat when a game loads.
+
+## Test
+
+```
+node --test test/*.test.mjs
+```
+
+# Strict Turn Timer (Civ VII mod)
+
+A separate mod in `strict-turn-timer`. It looks and works exactly like Shared Turn Timer, with one difference: at 0:00 it ends your turn instead of counting overtime. It does this even if units or choices are still waiting, and again if you take the turn back.
+
+Pausing or stopping the timer also stops it from ending turns. Every player needs the mod, because each copy only ends its own player's turn. Use one timer mod at a time.
