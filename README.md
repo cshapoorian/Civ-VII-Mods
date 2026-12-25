@@ -4,7 +4,9 @@ A turn timer that resets every turn. Anyone can pause it, change it or stop it, 
 
 ## Install (every player)
 
-Copy the `shared-turn-timer` folder to:
+Subscribe on the Steam Workshop: **[Shared Turn Timer](https://steamcommunity.com/sharedfiles/filedetails/?id=3863254166)**
+
+Or install it by hand (not both, or you'll have two copies). On Windows, copy the `shared-turn-timer` folder to:
 
 ```
 %LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VII\Mods\
@@ -40,6 +42,8 @@ node --test test/*.test.mjs
 ```
 
 # Strict Turn Timer (Civ VII mod)
+
+Subscribe on the Steam Workshop: **[Strict Turn Timer](https://steamcommunity.com/sharedfiles/filedetails/?id=3863260080)**
 
 A separate mod in `strict-turn-timer`. It looks and works exactly like Shared Turn Timer, with one difference: at 0:00 it ends your turn instead of counting overtime. It does this even if units or choices are still waiting, and again if you take the turn back.
 
