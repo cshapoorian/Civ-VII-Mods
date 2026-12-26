@@ -165,11 +165,18 @@ function init() {
   clockMain.style.cssText = "position:relative;display:flex;flex-direction:row;";
   const clockDigits = document.createElement("div");
   clockDigits.style.cssText = "display:flex;flex-direction:row;";
+  const clockLeft = document.createElement("div");
+  clockLeft.style.cssText = "position:absolute;top:0;bottom:0;right:100%;width:1.6em;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;";
+  // Drawn, because the title font's "II" reads as a Roman numeral.
+  const pauseIcon = document.createElement("div");
+  pauseIcon.style.cssText = "display:none;flex-shrink:0;box-sizing:content-box;width:0.14em;height:0.65em;margin-right:0.3em;" +
+    "border-style:solid;border-width:0 0.12em;";
   const clockSign = document.createElement("div");
-  clockSign.style.cssText = "position:absolute;top:0;right:100%;width:1.6em;display:flex;flex-direction:row;justify-content:flex-end;";
+  clockSign.style.cssText = "display:flex;flex-direction:row;";
+  clockLeft.append(pauseIcon, clockSign);
   const clockMs = document.createElement("div");
   clockMs.style.cssText = "position:absolute;top:0;left:100%;width:2.4em;display:flex;flex-direction:row;";
-  clockMain.append(clockDigits, clockSign, clockMs);
+  clockMain.append(clockDigits, clockLeft, clockMs);
   clock.append(clockMain);
 
   // The title font's digits differ in width, so each character gets a fixed-width cell.
@@ -211,7 +218,7 @@ function init() {
   };
   const leftS = () => (remaining(t, Date.now()) / 1000).toFixed(3);
   const pauseBtn = btn("Pause", () => send(t.paused ? `resume ${leftS()}` : `pause ${leftS()}`));
-  const stopBtn = btn("Stop", () => send(t.enabled ? "stop" : "start"));
+  const stopBtn = btn("Reset", () => send(t.enabled ? "stop" : "start"));
 
   // Covers the controls row between turns, so the panel doesn't change size.
   const over = document.createElement("div");
@@ -329,12 +336,15 @@ function init() {
     root.style.backgroundColor = turnOver ? OVER_BG : flash ? FLASH_BG : PANEL_BG;
     over.style.display = turnOver ? "flex" : "none";
     const { sign, main, ms } = t.enabled ? clockParts(format(left)) : { sign: "", main: "OFF", ms: "" };
-    setCells(clockSign, (t.enabled && t.paused && !turnOver ? "II " : "") + sign);
+    pauseIcon.style.display = t.enabled && t.paused && !turnOver ? "block" : "none";
+    setCells(clockSign, sign);
     setCells(clockDigits, main);
     setCells(clockMs, ms);
-    clock.style.color = turnOver || flash ? "#ffffff" : t.enabled && left <= WARN_AT_MS ? "#ff6a5a" : GOLD;
+    const color = turnOver || flash ? "#ffffff" : t.enabled && left <= WARN_AT_MS ? "#ff6a5a" : GOLD;
+    clock.style.color = color;
+    pauseIcon.style.borderColor = color;
     pauseBtn.textContent = t.paused ? "Resume" : "Pause";
-    stopBtn.textContent = t.enabled ? "Stop" : "Start";
+    stopBtn.textContent = t.enabled ? "Reset" : "Start";
     if (document.activeElement !== input) input.value = format(t.duration * 1000);
   }
 
