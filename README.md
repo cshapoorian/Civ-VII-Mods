@@ -1,6 +1,6 @@
 # Shared Turn Timer (Civ VII mod)
 
-A turn timer that resets every turn. Anyone can pause it, change it or stop it, and the change reaches every player through multiplayer chat.
+A turn timer that resets every turn. Anyone can pause it, change it or stop it, and the change reaches every player through multiplayer chat. DO NOT HAVE BOTH ACTIVE IN GAME AT THE SAME TIME
 
 ## Install (every player)
 
