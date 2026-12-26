@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTimer, remaining, shown, held, parse, parseDuration, apply, tick, format, clockParts, flashing } from "../shared-turn-timer/ui/turn-timer.js";
+import { readShared, createTimer, remaining, shown, held, parse, parseDuration, apply, tick, format, clockParts, flashing } from "../shared-turn-timer/ui/turn-timer.js";
 
 test("parseDuration accepts seconds or m:ss within range", () => {
   assert.equal(parseDuration("90"), 90);
@@ -153,4 +153,22 @@ test("clockParts keeps m:ss separate from sign and milliseconds", () => {
   assert.deepEqual(clockParts(format(90000)), { sign: "", main: "1:30", ms: "" });
   assert.deepEqual(clockParts(format(9512)), { sign: "", main: "0:09", ms: ".512" });
   assert.deepEqual(clockParts(format(-75250)), { sign: "-", main: "1:15", ms: ".250" });
+});
+
+// Like Civ's: any read returns whichever value comes first, whatever key was asked for.
+const civStorage = (mem) => ({ mem, get length() { return Object.keys(mem).length; }, getItem: () => Object.values(mem)[0] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } });
+
+test("reading shared settings never nests or erases them", () => {
+  globalThis.localStorage = civStorage({ modSettings: '{"other":{"x":1}}' });
+  for (let i = 0; i < 50; i++) {
+    const all = readShared();
+    all["shared-turn-timer"] = { duration: 90 };
+    localStorage.setItem("modSettings", JSON.stringify(all));
+  }
+  assert.deepEqual(readShared(), { other: { x: 1 }, "shared-turn-timer": { duration: 90 } });
+  globalThis.localStorage = civStorage({ "shared-turn-timer": '{"duration":300}' });
+  assert.deepEqual(readShared(), {});
+  globalThis.localStorage = { length: 1, getItem: () => null, removeItem() {} };
+  assert.throws(() => readShared());
+  delete globalThis.localStorage;
 });

@@ -135,9 +135,19 @@ const PANEL_BG = "rgba(12,16,28,0.55)";
 const OVER_BG = "#2f7d4f";
 const FLASH_BG = "#c0271a";
 
+// Civ's localStorage misbehaves with more than one key: reads can return another key's value, even for a missing key.
+// So mods share a single "modSettings" key. Never read any other key, or its contents could be the whole shared entry.
+export function readShared() {
+  localStorage.removeItem(STORE_KEY); // left by earlier versions
+  const text = localStorage.getItem("modSettings");
+  // Unreadable isn't the same as empty: writing now would erase other mods' settings.
+  if (text === null && localStorage.length > 0) throw new Error("shared mod storage can't be read");
+  return JSON.parse(text ?? "{}");
+}
+
 function init() {
   let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) ?? {}; } catch (e) { /* first run or storage unavailable */ }
+  try { saved = readShared()[STORE_KEY] ?? {}; } catch (e) { /* first run or storage unavailable */ }
   let t = createTimer(Date.now(), saved);
   let pos = Number.isFinite(saved.pos?.x) && Number.isFinite(saved.pos?.y) ? saved.pos : null;
   let scale = Number.isFinite(saved.scale) ? Math.min(3, Math.max(0.6, saved.scale)) : 1;
@@ -298,7 +308,11 @@ function init() {
   if (pos) place(pos.x, pos.y);
 
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ duration: t.duration, enabled: t.enabled, pos, scale })); } catch (e) { /* not fatal */ }
+    try {
+      const all = readShared();
+      all[STORE_KEY] = { duration: t.duration, enabled: t.enabled, pos, scale };
+      localStorage.setItem("modSettings", JSON.stringify(all));
+    } catch (e) { /* not fatal */ }
   }
 
   function run(cmd) {
