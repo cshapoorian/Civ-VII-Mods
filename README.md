@@ -1,3 +1,13 @@
+# Civ VII Mods
+
+- [Shared Turn Timer](#shared-turn-timer-civ-vii-mod): a turn timer everyone shares
+- [Strict Turn Timer](#strict-turn-timer-civ-vii-mod): the same timer, but it ends your turn at 0:00
+- [Post-Age Player Statistics](#post-age-player-statistics-civ-vii-mod): turn times, actions and awards, shown when each age ends
+
+Use only one of the timers at a time.
+
+---
+
 # Shared Turn Timer (Civ VII mod)
 
 A turn timer that resets every turn. Anyone can pause it, change it or stop it, and the change reaches every player through multiplayer chat. DO NOT HAVE BOTH ACTIVE IN GAME AT THE SAME TIME

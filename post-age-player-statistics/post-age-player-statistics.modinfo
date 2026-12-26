@@ -3,7 +3,7 @@
 	<Properties>
 		<Name>Post-Age Player Statistics</Name>
 		<Description>Multiplayer only. Quietly records how long each player takes and how much they do every turn, then shows everyone the stats and awards when the age ends. Every player needs the mod.</Description>
-		<Authors>Civ-VII-Timer</Authors>
+		<Authors>Civ-VII-Mods</Authors>
 		<AffectsSavedGames>0</AffectsSavedGames>
 	</Properties>
 	<Dependencies>
