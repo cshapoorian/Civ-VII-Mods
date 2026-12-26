@@ -48,3 +48,14 @@ Subscribe on the Steam Workshop: **[Strict Turn Timer](https://steamcommunity.co
 A separate mod in `strict-turn-timer`. It looks and works exactly like Shared Turn Timer, with one difference: at 0:00 it ends your turn instead of counting overtime. It does this even if units or choices are still waiting, and again if you take the turn back.
 
 Pausing or stopping the timer also stops it from ending turns. Every player needs the mod, because each copy only ends its own player's turn. Use one timer mod at a time.
+
+---
+
+# Post-Age Player Statistics (Civ VII mod)
+
+Multiplayer only. Records how long each player takes and how much they do every turn, keeps it secret, then shows everyone the numbers and some awards when the age ends. After the final age it also shows totals for the whole game.
+
+- Every player needs the mod. Without it, a player's turn times still show, but not their actions.
+- An action is an order that affects the game, such as moving a unit, choosing production or picking a tech. Skipping, sleeping and renaming don't count.
+- Paused time doesn't count, whether the pause comes from the game or from either turn timer above. It works with or without a timer.
+- When an age ends, each player's copy sends its totals as an `!agestats` chat message.
