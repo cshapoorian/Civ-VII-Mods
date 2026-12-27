@@ -295,6 +295,13 @@ export function formatMs(ms) {
 
 const GOLD = "#c2a36b";
 const GOLD_LINE = "rgba(194,163,107,0.55)";
+const HAIRLINE = "rgba(194,163,107,0.18)";
+const TEXT = "#e8e1d3";
+const MUTED = "#a39c8e";
+const ROW = "display:flex;flex-direction:row;align-items:center;";
+const COLUMN = "display:flex;flex-direction:column;";
+const LINE = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+const PAGES = ["Turn times", "Actions", "Awards"];
 
 // Only problems are logged, never stats: they stay secret until the age ends. console.log doesn't reach UI.log.
 let lastProblem = "";
@@ -403,12 +410,13 @@ function init() {
 
   // --- Panel ---
 
-  let shown = null; // { age, final, whole }
+  let shown = null; // { age, final, whole, page }
   const root = document.createElement("div");
   root.className = "font-body";
-  root.style.cssText = "position:absolute;top:4rem;left:50%;transform:translateX(-50%);z-index:1100;pointer-events:auto;display:none;" +
-    "flex-direction:column;font-size:0.85rem;background-color:rgba(12,16,28,0.95);border:1px solid " + GOLD_LINE + ";" +
-    "border-radius:0.3em;padding:1em 1.4em;color:#d8d2c4;";
+  // The height is fixed so the window doesn't jump between pages.
+  root.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;pointer-events:auto;display:none;" +
+    "flex-direction:column;box-sizing:border-box;width:66rem;max-width:94vw;height:44rem;max-height:92vh;padding:1.8rem 3rem 1.6rem;" +
+    `font-size:1rem;color:${TEXT};background-image:linear-gradient(to bottom, #1d2130 0%, #0d1019 100%);border:1px solid ${GOLD_LINE};`;
   document.body.appendChild(root);
 
   const add = (parent, css, text) => {
@@ -418,20 +426,98 @@ function init() {
     parent.appendChild(el);
     return el;
   };
-  const addRow = (cells, color) => {
-    const row = add(root, `display:flex;flex-direction:row;color:${color};`);
-    cells.forEach((text, i) => add(row, i === 0 ? "width:11em;overflow:hidden;white-space:nowrap;" : "width:5.2em;text-align:right;", String(text)));
+  const addTitle = (parent, css, text) => {
+    const el = add(parent, css, text);
+    el.className = "font-title";
+    return el;
   };
   const addButton = (parent, label, onClick) => {
-    const b = add(parent, `margin-left:0.6em;padding:0.1em 0.7em;color:${GOLD};border:1px solid ${GOLD_LINE};border-radius:0.2em;`, label);
-    b.className = "font-title";
+    const b = addTitle(parent, `margin-left:1rem;padding:0.4rem 1.4rem;color:${GOLD};border:1px solid ${GOLD_LINE};`, label);
     b.addEventListener("mouseenter", () => { b.style.backgroundColor = "rgba(194,163,107,0.25)"; });
     b.addEventListener("mouseleave", () => { b.style.backgroundColor = "transparent"; });
     b.addEventListener("click", onClick);
   };
+  const addDiamond = (parent, css, fill, line) =>
+    add(parent, `flex:none;box-sizing:border-box;width:0.7rem;height:0.7rem;transform:rotate(45deg);background-color:${fill};border:1px solid ${line};${css}`);
+
+  const nameOf = (id) => game.names[id] ?? `Player ${Number(id) + 1}`;
+  function addPlayer(parent, css, id) {
+    let fill = GOLD;
+    try { fill = UI.Player.getPrimaryColorValueAsString(Number(id)) || GOLD; } catch (e) { /* the player is gone */ }
+    const el = add(parent, `${ROW}${css}`);
+    addDiamond(el, "margin:0 0.8rem 0 0.2rem;", fill, TEXT);
+    add(el, `flex:1 1 0;min-width:0;${LINE}`, nameOf(id));
+  }
+
+  // Columns are [heading, css]; the heading row and every player row share them.
+  function addHeadings(body, columns) {
+    const row = add(body, `${ROW}flex:none;padding-bottom:0.5rem;font-size:0.85rem;color:${MUTED};border-bottom:1px solid ${GOLD_LINE};`);
+    for (const [text, css] of columns) add(row, css, text);
+  }
+  const addPlayerRow = (body) => add(body, `${ROW}flex:1 1 0;max-height:5.5rem;border-bottom:1px solid ${HAIRLINE};`);
+  const NAME = "width:14rem;flex:none;font-size:1.15rem;";
+  const BIG = "width:6rem;flex:none;text-align:right;";
+  const SMALL = "width:5.5rem;flex:none;text-align:right;";
+
+  function showTimes(body, players) {
+    const plot = "flex:1 1 0;margin:0 5rem;";
+    addHeadings(body, [["", NAME], ["Average", BIG], ["Shortest to longest turn, average marked", `${plot}text-align:center;`], ["Total", SMALL], ["Turns", SMALL]]);
+    const max = Math.max(1, ...players.map(([, p]) => p.longest)); // 1 so an empty scale can't divide by zero
+    const percent = (ms) => 100 * ms / max;
+    for (const [id, p] of players) {
+      const average = p.time / p.turns;
+      const row = addPlayerRow(body);
+      addPlayer(row, NAME, id);
+      addTitle(row, `${BIG}font-size:1.7rem;color:${GOLD};`, formatMs(average));
+      const range = add(row, `${plot}position:relative;height:1.2rem;`);
+      const label = `position:absolute;top:0;height:1.2rem;line-height:1.2rem;font-size:0.85rem;color:${MUTED};white-space:nowrap;`;
+      add(range, `${label}right:${100 - percent(p.shortest)}%;margin-right:0.6rem;`, formatMs(p.shortest));
+      add(range, `position:absolute;top:0.55rem;height:0.1rem;background-color:${GOLD_LINE};left:${percent(p.shortest)}%;width:${percent(p.longest - p.shortest)}%;`);
+      addDiamond(range, `position:absolute;top:0.25rem;margin-left:-0.35rem;left:${percent(average)}%;`, GOLD, GOLD);
+      add(range, `${label}left:${percent(p.longest)}%;margin-left:0.6rem;`, formatMs(p.longest));
+      add(row, SMALL, formatMs(p.time));
+      add(row, SMALL, String(p.turns));
+    }
+  }
+
+  function showActions(body, players) {
+    const category = "flex:1 1 0;min-width:0;margin-left:2rem;";
+    addHeadings(body, [["", NAME], ["Per turn", BIG], ...["Units", "Cities", "Empire", "Diplomacy"].map((c) => [c, category]),
+      ["Fewest", SMALL], ["Most", SMALL], ["Total", SMALL]]);
+    const max = Math.max(...players.filter(([, p]) => p.counted).flatMap(([, p]) => CATEGORIES.map((c) => p[c] / p.counted)));
+    for (const [id, p] of players) {
+      const row = addPlayerRow(body);
+      addPlayer(row, NAME, id);
+      if (!p.counted) {
+        add(row, `flex:1 1 0;margin-left:2rem;color:${MUTED};`, "No actions received. Every player needs the mod.");
+        continue;
+      }
+      addTitle(row, `${BIG}font-size:1.7rem;color:${GOLD};`, (p.actions / p.counted).toFixed(1));
+      for (const c of CATEGORIES) {
+        const value = p[c] / p.counted;
+        const cell = add(row, `${COLUMN}${category}`);
+        add(cell, "", value.toFixed(1));
+        add(cell, `margin-top:0.3rem;height:0.25rem;background-color:${GOLD};width:${max > 0 ? 100 * value / max : 0}%;`);
+      }
+      for (const n of [p.fewest, p.most, p.actions]) add(row, SMALL, String(n));
+    }
+  }
+
+  function showAwards(body, players) {
+    const list = awards(Object.fromEntries(players));
+    for (let i = 0; i < list.length; i += 4) {
+      const row = add(body, `${ROW}flex:1 1 0;max-height:8rem;${i ? `border-top:1px solid ${HAIRLINE};` : ""}`);
+      for (const a of list.slice(i, i + 4)) {
+        const cell = add(row, `${COLUMN}box-sizing:border-box;width:25%;padding-right:1.2rem;`);
+        addTitle(cell, `font-size:1.15rem;color:${GOLD};${LINE}`, a.title);
+        addPlayer(cell, "margin-top:0.5rem;font-size:1.05rem;", a.id);
+        add(cell, `margin-top:0.45rem;font-size:0.85rem;color:${MUTED};${LINE}`, `${a.why}, ${a.value}`);
+      }
+    }
+  }
 
   function open(a, final) {
-    shown = { age: a, final, whole: false };
+    shown = { age: a, final, whole: false, page: 0 };
     render();
   }
 
@@ -448,40 +534,30 @@ function init() {
     if (!shown) return;
     const ages = Object.keys(game.ages).map(Number).filter((a) => a <= shown.age);
     const players = shown.whole ? combine(ages.map((a) => ageStats(game, a))) : ageStats(game, shown.age);
-    const nameOf = (id) => game.names[id] ?? `Player ${Number(id) + 1}`;
     const byTime = Object.entries(players).sort(([, a], [, b]) => b.time / b.turns - a.time / a.turns);
+    const goTo = (page) => { shown.page = page; render(); };
 
-    const head = add(root, "display:flex;flex-direction:row;align-items:center;margin-bottom:0.5em;");
-    const title = shown.whole ? "Whole game" : `${AGES[shown.age] ?? `Age ${shown.age + 1}`} Age`;
-    add(head, `flex:1 1 auto;font-size:1.4em;color:${GOLD};`, `${title}: player statistics`).className = "font-title";
-    if (shown.final && ages.length > 1) addButton(head, shown.whole ? "This age" : "Whole game", () => { shown.whole = !shown.whole; render(); });
-    addButton(head, "Close", close);
+    addTitle(root, `flex:none;text-align:center;font-size:2.2rem;color:${GOLD};`,
+      shown.whole ? "The Whole Game" : `${AGES[shown.age] ?? `Age ${shown.age + 1}`} Age`);
+    const rule = add(root, `${ROW}flex:none;margin:0.7rem 0 0.9rem;`);
+    add(rule, `flex:1 1 0;height:1px;background-image:linear-gradient(to right, rgba(194,163,107,0) 0%, ${GOLD} 100%);`);
+    addDiamond(rule, "margin:0 0.8rem;", "transparent", GOLD);
+    add(rule, `flex:1 1 0;height:1px;background-image:linear-gradient(to left, rgba(194,163,107,0) 0%, ${GOLD} 100%);`);
 
-    addRow(["Time per turn", "Average", "Shortest", "Longest", "Total", "Turns"], GOLD);
-    for (const [id, p] of byTime) {
-      addRow([nameOf(id), formatMs(p.time / p.turns), formatMs(p.shortest), formatMs(p.longest), formatMs(p.time), p.turns], "#d8d2c4");
-    }
-    add(root, "height:0.6em;");
-    addRow(["Actions per turn", "Average", "Units", "Cities", "Empire", "Diplomacy", "Fewest", "Most", "Total"], GOLD);
-    for (const [id, p] of byTime) {
-      const cells = p.counted
-        ? [...["actions", ...CATEGORIES].map((f) => (p[f] / p.counted).toFixed(1)), p.fewest, p.most, p.actions]
-        : Array(8).fill("-");
-      addRow([nameOf(id), ...cells], "#d8d2c4");
-    }
-    add(root, "height:0.6em;");
-    const list = awards(players);
-    for (let i = 0; i < list.length; i += 2) {
-      const row = add(root, "display:flex;flex-direction:row;");
-      for (const a of list.slice(i, i + 2)) {
-        const cell = add(row, "width:27em;display:flex;flex-direction:row;white-space:nowrap;overflow:hidden;");
-        add(cell, `color:${GOLD};margin-right:0.4em;`, `${a.title}:`);
-        add(cell, "", `${nameOf(a.id)} (${a.why}, ${a.value})`);
-      }
-    }
-    if (Object.values(players).some((p) => !p.counted)) {
-      add(root, "margin-top:0.5em;color:#8f8a7e;", "- means that player's actions haven't arrived. They need this mod too.");
-    }
+    const tabs = add(root, `${ROW}flex:none;justify-content:center;`);
+    PAGES.forEach((label, i) => {
+      const on = i === shown.page;
+      const tab = addTitle(tabs, `margin:0 1.2rem;padding:0.3rem 0.4rem;font-size:1.1rem;color:${on ? TEXT : MUTED};border-bottom:2px solid ${on ? GOLD : "transparent"};`, label);
+      tab.addEventListener("click", () => goTo(i));
+    });
+
+    const body = add(root, `${COLUMN}flex:1 1 0;min-height:0;justify-content:center;margin:1.2rem 0;`);
+    [showTimes, showActions, showAwards][shown.page](body, byTime);
+
+    const foot = add(root, `${ROW}flex:none;justify-content:flex-end;`);
+    if (shown.final && ages.length > 1) addButton(foot, shown.whole ? "This age" : "Whole game", () => { shown.whole = !shown.whole; render(); });
+    addButton(foot, "Close", close);
+    if (shown.page < PAGES.length - 1) addButton(foot, `Next: ${PAGES[shown.page + 1]}`, () => goTo(shown.page + 1));
   }
 
   // --- Events ---
