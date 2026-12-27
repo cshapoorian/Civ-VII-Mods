@@ -3,7 +3,7 @@
 	<Properties>
 		<Name>Shared Turn Timer</Name>
 		<Description>Turn timer that resets every turn. Anyone can pause, stop or change the turn length; changes sync to all players through chat.</Description>
-		<Authors>Civ-VII-Timer</Authors>
+		<Authors>Civ-VII-Mods</Authors>
 		<AffectsSavedGames>0</AffectsSavedGames>
 	</Properties>
 	<Dependencies>
